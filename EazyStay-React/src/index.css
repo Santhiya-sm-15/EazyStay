@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@theme {
+    --font-berkshire: "Berkshire Swash", cursive;
+    --font-calli: "Calligraffitti", cursive;
+    --font-gabarito: "Gabarito", sans-serif;
+}

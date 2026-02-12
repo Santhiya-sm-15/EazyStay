@@ -1,0 +1,152 @@
+<!-- Signup Modal -->
+<div id="signup-modal" class="fixed hidden inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 overflow-auto">
+  <div class="font-gabarito shadow-lg shadow-gray-600 w-full max-w-lg bg-[url('/assets/images/login.jpg')] bg-cover bg-center rounded-2xl p-12 sm:p-6 relative">
+    <div class="relative max-w-md mx-auto rounded-3xl bg-white sm:m-6 p-6 sm:p-7">
+      <button (click)="closeModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+      <h1 class="font-bold text-3xl text-center mb-4">Signup</h1>
+      
+      <!-- Progress Indicator -->
+      <div class="flex justify-center items-center mb-6 gap-2">
+        <div class="flex items-center">
+          <div [ngClass]="signupStep === 1 ? 'bg-amber-500' : 'bg-green-500'" class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold">1</div>
+          <span class="ml-2 text-sm font-semibold" [ngClass]="signupStep === 1 ? 'text-amber-500' : 'text-green-500'">Verify Email</span>
+        </div>
+        <div class="w-12 h-1 bg-gray-300" [ngClass]="signupStep === 2 ? 'bg-amber-500' : ''"></div>
+        <div class="flex items-center">
+          <div [ngClass]="signupStep === 2 ? 'bg-amber-500' : 'bg-gray-300'" class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold">2</div>
+          <span class="ml-2 text-sm font-semibold" [ngClass]="signupStep === 2 ? 'text-amber-500' : 'text-gray-400'">Details</span>
+        </div>
+      </div>
+
+      <form [formGroup]="signupForm" (ngSubmit)="submitSignup()" class="space-y-4">
+
+        <!-- STEP 1: Email & OTP Verification -->
+        @if (signupStep === 1) {
+          <div>
+            <div class="grid grid-cols-2 gap-4">
+              <label class="font-semibold">Email</label>
+              <div>
+                <input formControlName="email" type="email" class="w-full focus:outline-none border-2 border-amber-500 rounded-2xl px-3 py-1" />
+                @if (signupForm.get('email')?.invalid && signupForm.get('email')?.touched) {
+                  <div class="text-red-500 text-sm">Enter a valid email</div>
+                }
+              </div>
+            </div>
+
+            @if (!otpSent || otpExpired) {
+              <div class="mt-4">
+                <button type="button" (click)="sendOtp()" class="bg-gradient-to-r from-amber-300 to-amber-500 hover:bg-amber-500 text-sm px-4 py-2 rounded-xl" [disabled]="signupForm.get('email')?.invalid" [ngClass]="{ 'opacity-60': signupForm.get('email')?.invalid }">Send OTP</button>
+              </div>
+            }
+
+            @if (otpSent && !otpVerified && !otpExpired) {
+              <div class="mt-4">
+                <div class="grid grid-cols-2 gap-4">
+                  <label class="font-semibold">Enter OTP</label>
+                  <div>
+                    <div class="flex gap-1">
+                      @for (box of otpControls; track $index) {
+                        <input #otpBox maxlength="1" (input)="otpInput($index, $event)" class="w-[27px] h-[30px] text-center border-2 border-amber-500 rounded-lg focus:outline-none"/>
+                      }
+                    </div>
+                    @if (otpError) {
+                      <div class="text-red-500 text-sm mt-1">Invalid OTP</div>
+                    }
+                  </div>
+                </div>
+                <div class="mt-3 flex justify-between items-center">
+                  <button type="button" (click)="verifyOtp()" class="bg-green-400 hover:bg-green-500 text-sm px-4 py-2 rounded-xl">Verify OTP</button>
+                  <span class="text-red-600 font-semibold text-sm">{{ timer }} sec(s) remaining</span>
+                </div>
+              </div>
+            }
+
+            @if (otpVerified) {
+              <div class="mt-4">
+                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded-xl text-center">✓ Email Verified Successfully!</div>
+                <button type="button" (click)="goToStep2()" class="mt-4 font-bold text-md px-6 py-2 bg-gradient-to-r from-amber-300 to-amber-500 hover:bg-amber-500 rounded-3xl mx-auto block">Continue</button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- STEP 2: User Details -->
+        @if (signupStep === 2) {
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <label class="font-semibold">Username</label>
+              <div>
+                <input formControlName="name" type="text" class="w-full focus:outline-none border-2 border-amber-500 rounded-2xl px-3 py-1" />
+                @if (signupForm.get('name')?.invalid && signupForm.get('name')?.touched) {
+                  <div class="text-red-500 text-sm">Username is required</div>
+                }
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <label class="font-semibold">Date of Birth</label>
+              <div>
+                <input formControlName="date_of_birth" type="date" class="w-full focus:outline-none border-2 border-amber-500 rounded-2xl px-3 py-1" />
+                @if (signupForm.get('date_of_birth')?.errors?.['tooYoung']) {
+                  <div class="text-red-500 text-sm">You must be at least 18 years old</div>
+                }
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <label class="font-semibold">Mobile Number</label>
+              <div>
+                <input formControlName="mobile_number" type="tel" maxlength="10" class="w-full focus:outline-none border-2 border-amber-500 rounded-2xl px-3 py-1" />
+                @if (signupForm.get('mobile_number')?.errors?.['pattern'] && signupForm.get('mobile_number')?.touched) {
+                  <div class="text-red-500 text-sm">Enter a valid 10-digit mobile number</div>
+                }
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <label class="font-semibold">Password</label>
+              <div>
+                <input formControlName="password" type="password" class="w-full focus:outline-none border-2 border-amber-500 rounded-2xl px-3 py-1" />
+                @if(signupForm.get('password')?.invalid && signupForm.get('password')?.touched) {
+                  <div class="text-red-500 text-sm">Password is required</div>
+                }
+                @if(signupForm.get('password')?.errors?.['weakPassword'] && signupForm.get('password')?.touched) {
+                  <div class="text-red-500 text-sm">Password must contain: 1 uppercase, 1 lowercase, 1 digit, 1 special character, Minimum 6 characters</div>
+                }
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <label class="font-semibold">Confirm Password</label>
+              <div>
+                <input formControlName="confirmPassword" type="password" class="w-full focus:outline-none border-2 border-amber-500 rounded-2xl px-3 py-1" />
+                @if(signupForm.errors?.['passwordMismatch'] && signupForm.get('confirmPassword')?.touched) {
+                  <div class="text-red-500 text-sm">Passwords do not match</div>
+                }
+              </div>
+            </div>
+
+            <!-- Terms & Conditions -->
+            <div class="flex items-start gap-2 mt-4">
+              <input formControlName="termsAccepted" type="checkbox" id="terms" class="mt-1 w-4 h-4 border-2 border-amber-500 rounded focus:outline-none" />
+              <label for="terms" class="text-sm">I agree to the <span (click)="openTerms()" class="text-blue-600 underline cursor-pointer">Terms & Conditions</span></label>
+            </div>
+            @if(signupForm.get('termsAccepted')?.invalid && signupForm.get('termsAccepted')?.touched) {
+              <div class="text-red-500 text-sm">You must accept the terms and conditions</div>
+            }
+
+            <div class="flex gap-3 mt-6">
+              <button type="button" (click)="goToStep1()" class="font-bold text-md px-6 py-2 bg-gray-300 hover:bg-gray-400 rounded-3xl">Back</button>
+              <button type="submit" [disabled]="signupForm.invalid" [ngClass]="{ 'opacity-60 cursor-not-allowed': signupForm.invalid }" class="font-bold text-md px-6 py-2 bg-gradient-to-r from-amber-300 to-amber-500 hover:bg-amber-500 rounded-3xl flex-1">Signup</button>
+            </div>
+          </div>
+        }
+
+        @if(signupStep === 1) {
+          <div class="text-center font-semibold mt-4">Already have an account? <span (click)="openLogin()" class="underline text-blue-600 cursor-pointer">Login</span></div>
+        }
+
+      </form>
+    </div>
+  </div>
+</div>

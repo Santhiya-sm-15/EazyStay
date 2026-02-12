@@ -1,0 +1,11 @@
+<div class="flex items-center justify-center gap-2 mt-8">
+    <button (click)="previousPage()" [disabled]="currentPage === 1" [ngClass]="{'opacity-30 cursor-not-allowed': currentPage === 1}" class="px-4 py-2 bg-gradient-to-r from-amber-300 to-amber-500 text-white rounded-lg font-medium transition hover:shadow-md">Previous</button>
+                        
+    <div class="flex gap-2">
+        <button *ngFor="let page of getPageNumbers()" (click)="goToPage(page)" [ngClass]="{'bg-gradient-to-r from-amber-400 to-amber-500 text-white': page === currentPage, 'bg-gray-200 text-gray-700': page !== currentPage}" class="w-10 h-10 rounded-lg font-medium transition hover:shadow-md">{{ page }}</button>
+    </div>
+                        
+    <button (click)="nextPage()" [disabled]="currentPage === totalPages()" [ngClass]="{'opacity-30 cursor-not-allowed': currentPage === totalPages()}" class="px-4 py-2 bg-gradient-to-r from-amber-300 to-amber-500 text-white rounded-lg font-medium transition hover:shadow-md">Next</button>
+</div>
+
+<div class="text-center text-sm text-gray-500 mt-4">Showing {{ getShowingStart() }}-{{ getShowingEnd() }} of {{ totalItems }} rooms</div>

@@ -1,0 +1,171 @@
+<div class="min-h-screen mx-auto flex items-center justify-center bg-gray-100 px-4 py-8">
+    <div class="font-gabarito shadow-lg shadow-gray-600 max-w-3xl bg-[url('/assets/images/login.jpg')] bg-cover bg-center rounded-2xl p-8 sm:p-6 relative">
+        <div class="relative mx-auto rounded-3xl bg-white p-8">
+            <!-- Back Button -->
+            <button (click)="goBack()" class="absolute top-4 left-4 text-gray-600 hover:text-gray-900 flex items-center gap-2">
+                <span class="text-2xl">←</span>
+                <span class="font-semibold">Back</span>
+            </button>
+
+            <h1 class="font-bold text-3xl text-center mb-6 mt-4">Booking Summary</h1>
+            
+            <div class="flex lg:flex-row flex-col-reverse gap-8">
+                <!-- Form -->
+                <div class="space-y-4 w-full lg:w-1/2">
+                    <form [formGroup]="bookingForm" class="space-y-4">
+                        <!-- Name -->
+                        <div class="flex flex-row gap-4 items-center justify-between">
+                            <label for="name" class="font-semibold block mb-2">Name</label>
+                            <input type="text" formControlName="name" class="w-full focus:outline-none border-2 border-gray-400 rounded-xl px-2 py-1" [disabled]="name!=''" [ngClass]="{'cursor-not-allowed bg-gray-100':name!=''}">
+                        </div>
+
+                        <!-- Email -->
+                        <div class="flex flex-row gap-4 items-center justify-between">
+                            <label for="email" class="font-semibold block mb-2">Email</label>
+                            <input type="email" formControlName="email" class="w-full focus:outline-none border-2 border-gray-400 rounded-xl px-2 py-1" [disabled]="email!=''" [ngClass]="{'cursor-not-allowed bg-gray-100':email!=''}">
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-gray-700">
+                                <span class="font-semibold">Subtotal</span>
+                                <span>₹{{ originalAmount }}</span>
+                            </div>
+                            @if (discountAmount>0) {
+                                <div class="flex justify-between text-green-600">
+                                    <span class="font-semibold">Discount</span>
+                                    <span>- ₹{{ discountAmount }}</span>
+                                </div>
+                            }
+                            <div class="flex justify-between text-xl font-bold border-t pt-2">
+                                <span>Total Amount</span>
+                                <span class="text-amber-600">₹{{ finalAmount }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Coupon Section -->
+                        @if (!booking_id) {
+                            <div class="border-t border-gray-200 pt-4">
+                                @if (!appliedCoupon) {
+                                    <div class="flex justify-between items-center mb-3">
+                                        <label class="font-semibold">Coupon</label>
+                                        <button type="button" (click)="openCouponModal()" class="text-amber-600 hover:text-amber-700 font-semibold underline text-sm">View Available Coupons</button>
+                                    </div>
+                                }
+
+                                <!-- Applied Coupon Display -->
+                                @if (appliedCoupon) { 
+                                    <div class="flex flex-row justify-between rounded-xl">
+                                        <div class="flex items-center gap-2">Coupon: <span class="font-bold text-amber-600 text-lg">{{ appliedCoupon.coupon_id }}</span></div>
+                                        <button type="button" (click)="removeCoupon()" class="text-xs text-red-600 hover:text-red-700 underline">Remove</button>
+                                    </div>
+                                }
+
+                                @if (!appliedCoupon) {
+                                    <div class="text-sm text-gray-500 italic">No coupon applied</div>
+                                }
+                            </div>
+                        }
+
+                        <!-- Confirmation Checkbox -->
+                        <div class="flex items-start gap-3 bg-gray-50 p-3 rounded-xl">
+                            <input type="checkbox" id="confirm" formControlName="confirmed" class="mt-1 w-5 h-5 text-amber-500">
+                            <label for="confirm" class="text-sm text-gray-700 cursor-pointer">I confirm that the booking details are correct and I agree to the terms and conditions.</label>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Booking Details -->
+                <div class="flex flex-col bg-amber-100 rounded-2xl p-6 h-fit w-full lg:w-1/2">
+                    <h2 class="font-bold text-xl text-amber-600 mb-4">Booking Details</h2>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Check-in</p>
+                                <p class="font-semibold">{{ checkin }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Check-out</p>
+                                <p class="font-semibold">{{ checkout }}</p>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-amber-200 pt-2">
+                            <p class="text-sm text-gray-600">Nights</p>
+                            <p class="font-semibold">{{ nights }} Night(s)</p>
+                        </div>
+
+                        <div class="border-t border-amber-200 pt-2">
+                            <p class="text-sm text-gray-600 mb-2">Selected Rooms</p>
+                            <div class="space-y-2">
+                                @for (room of rooms; track $index) {
+                                    <div class="flex justify-between items-center bg-white rounded-lg px-3 py-1">
+                                        <span class="font-medium">Room {{ room.room_id }}</span>
+                                        <span class="text-amber-600 font-semibold">₹{{ room.price }}</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pay Button -->
+            <div class="mt-8 flex justify-center">
+                <button (click)="confirmPay()" type="button" [disabled]="!bookingForm.get('confirmed')?.value" 
+                    class="font-bold text-lg px-8 py-3 bg-amber-500 hover:bg-yellow-500 disabled:bg-gray-300 disabled:cursor-not-allowed rounded-3xl transition-colors">Proceed to Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Coupon Modal -->
+@if (showCouponModal) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4" (click)="closeCouponModal()">
+        <div class="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto" (click)="$event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-bold text-2xl">Available Coupons</h2>
+                <button (click)="closeCouponModal()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+            </div>
+
+            <div class="space-y-3">
+                @for (coupon of coupons; track $index) {
+                    <div class="border-2 rounded-xl p-4 cursor-pointer transition-all" [ngClass]="selectedCoupon?.coupon_id === coupon.coupon_id ? 'border-amber-500 bg-amber-50' : 'border-gray-300 hover:border-amber-300'" (click)="selectCoupon(coupon)">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-amber-600 text-xl">{{ coupon.coupon_id }}</span>
+                                    <input type="radio" [checked]="selectedCoupon?.coupon_id === coupon.coupon_id" class="ml-2">
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Valid till: {{ coupon.expiry_date }}</p>
+                            </div>
+                            <div class="ml-3">
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-lg text-sm font-semibold">{{ coupon.discount_percentage }}% OFF</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (coupons.length === 0) {
+                    <div class="text-center text-gray-500 py-8">No coupons available at the moment</div>
+                }
+            </div>
+
+            <!-- Validation Error Message -->
+            @if (couponError) {
+                <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                    <p class="text-red-600 text-sm">{{ couponError }}</p>
+                </div>
+            }
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button (click)="closeCouponModal()" class="px-6 py-2 border-2 border-gray-300 rounded-full font-semibold hover:bg-gray-50">Cancel</button>
+                <button (click)="applyCoupon()" [disabled]="!selectedCoupon || isValidating"
+                    class="px-6 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-full font-semibold">
+                    {{ isValidating ? 'Validating...' : 'Apply Coupon' }}
+                </button>
+            </div>
+        </div>
+    </div>
+}

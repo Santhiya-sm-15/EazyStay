@@ -1,0 +1,24 @@
+<!-- Login Modal -->
+<div id="login-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 overflow-auto">
+  <div class="font-gabarito shadow-lg shadow-gray-600 w-full max-w-lg bg-[url('/assets/images/login.jpg')] bg-cover bg-center rounded-2xl p-12 sm:p-6 relative">
+    <div class="relative max-w-md mx-auto rounded-3xl bg-white sm:m-6 p-6 sm:p-7">
+      <button (click)="closeLogin()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+      <h1 class="font-bold text-3xl text-center mb-8">Login</h1>
+      <form [formGroup]="loginForm" autocomplete="off" (ngSubmit)="loginSubmit()" class="m-4 space-y-4 sm:space-y-6">
+        <!-- Email -->
+        <div class="grid grid-cols-2">
+          <label for="email" class="font-semibold row-span-2">Mail id</label>
+          <input type="text" id="email" formControlName="email" class="w-40 sm:w-48 focus:outline-none border-2 border-amber-500 rounded-2xl px-2" autocomplete="off">
+        </div>
+        <!-- Password -->
+        <div class="grid grid-cols-2">
+          <label for="password" class="font-semibold row-span-3">Password</label>
+          <input type="password" id="password" formControlName="password" class="w-40 sm:w-48 focus:outline-none border-2 border-amber-500 rounded-2xl px-2" autocomplete="off">
+        </div>
+        <button type="submit" class="font-bold text-md p-2 sm:text-lg sm:px-4 bg-gradient-to-r from-amber-300 to-amber-500 hover:bg-amber-500 rounded-3xl mx-auto block">Login</button>
+      </form>
+      <div (click)="openForgetPassword()" class="m-2 text-center underline font-semibold cursor-pointer">Forget Password?</div>
+      <div class="text-center font-semibold m-2">Don't have an account? <span (click)="openSignup()" class="underline text-blue-600 cursor-pointer">Signup</span></div>
+    </div>
+  </div>
+</div>

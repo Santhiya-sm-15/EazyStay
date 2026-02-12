@@ -1,0 +1,47 @@
+<div class="relative inline-block flex flex-col gap-4 sm:flex-row justify-between text-xs md:text-base items-center rounded-3xl bg-gradient-to-r from-amber-300 to-amber-500 p-2">
+    <!-- Check-in -->
+    <div class="flex flex-row gap-2 items-center">
+        <div>Check-in</div>
+        <input type="date" class="focus:outline-none px-2 rounded-xl border-2 bg-transparent border-white" [min]="today" [(ngModel)]="checkIn" (change)="updateCheckoutMin()" />
+    </div>
+
+    <!-- Check-out -->
+    <div class="flex flex-row gap-2 items-center">
+        <div>Check-out</div>
+        <input type="date" class="focus:outline-none px-2 rounded-xl border-2 bg-transparent border-white" [min]="checkoutMin" [(ngModel)]="checkOut"/>
+    </div>
+
+    <button (click)="togglePanel()">
+        {{ totalGuests() }} Guest{{ totalGuests() > 1 ? 's' : '' }},
+        {{ rooms.length }} Room{{ rooms.length > 1 ? 's' : '' }}
+    </button>
+
+    <!-- Guest Panel -->
+    @if (panelOpen) {
+        <div (appClickOutside)="panelOpen=false" class="absolute right-2 w-48 sm:w-72 bg-white border rounded-xl shadow-lg p-4 z-50" [ngClass]="{ 'bottom-full': mode === 'home', 'top-full': mode === 'view' }">
+            @for (room of rooms; track $index) {
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold">Room {{ $index + 1 }}</span>
+                    </div>
+                    <div class="flex gap-2 sm:justify-between items-center">
+                        <span>Person(s)</span>
+                        <div class="flex items-center gap-3">
+                            <button class="w-8 h-8 border border-gray-500 rounded-full" [disabled]="room.people === 1" [class.opacity-20]="room.people === 1" (click)="decrement($index)">-</button>
+                            <span>{{ room.people }}</span>
+                            <button class="w-8 h-8 border border-gray-500 rounded-full" (click)="increment($index)">+</button>
+                        </div>
+                    </div>
+                </div>
+            }
+            <!-- Add/Remove Room Buttons -->
+            <div class="mt-4 flex flex-row justify-between">
+                <button (click)="addRoom()" class="text-red-500 text-sm font-semibold underline">+ Add rooms</button>
+                <button (click)="removeRoom()" [disabled]="rooms.length === 1" [class.opacity-50]="rooms.length === 1" class="text-red-500 text-sm font-semibold underline">- Remove rooms</button>
+            </div>
+        </div>
+    }
+
+    <!-- Book button -->
+    <button (click)="getRooms()" class="rounded-2xl bg-white p-2">Get Rooms</button>
+</div>

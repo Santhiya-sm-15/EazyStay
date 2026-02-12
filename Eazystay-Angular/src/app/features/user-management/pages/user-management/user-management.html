@@ -1,0 +1,189 @@
+<div class="flex h-screen overflow-hidden">
+    <app-sidebar class="flex-shrink-0"></app-sidebar>
+    <div class="flex-1 p-8 overflow-y-auto bg-gray-50 w-full">
+        <div class="mx-auto space-y-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold">User Management</h1>
+                    <p class="text-gray-600 mt-1">Manage your users efficiently</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <input type="text" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="🔍 Search users..." class="px-4 py-2 border-2 focus:outline-none rounded-full focus:border-amber-500 shadow-sm text-sm flex-1 sm:flex-initial sm:w-64" autocomplete="off"/>
+                
+                    <div class="relative inline-block">
+                        <button (click)="toggleFilters()" class="px-4 py-2 bg-white border-2 rounded-full hover:bg-gradient-to-r from-amber-300 to-amber-500 shadow-sm text-sm transition-all">Filters ▼</button>
+                        <div *ngIf="showFilters" (appClickOutside)="showFilters=false" class="absolute left-0 sm:right-0 sm:left-auto mt-2 bg-white p-4 shadow-lg z-30 w-64 rounded-lg">
+                            <p class="font-semibold text-gray-700 mb-2">Role</p>
+                            <label class="flex items-center gap-2 mb-2">
+                                <input type="checkbox" [(ngModel)]="roleFilters.admin" class="rounded">
+                                <span class="text-sm">Admin</span>
+                            </label>
+                            <label class="flex items-center gap-2 mb-3">
+                                <input type="checkbox" [(ngModel)]="roleFilters.user" class="rounded">
+                                <span class="text-sm">User</span>
+                            </label>
+                
+                            <p class="font-semibold text-gray-700 mb-2">Status</p>
+                            <label class="flex items-center gap-2 mb-2">
+                                <input type="checkbox" [(ngModel)]="statusFilters.login" class="rounded">
+                                <span class="text-sm">Login</span>
+                            </label>
+                            <label class="flex items-center gap-2 mb-3">
+                                <input type="checkbox" [(ngModel)]="statusFilters.logout" class="rounded">
+                                <span class="text-sm">Logout</span>
+                            </label>
+                                
+                            <div class="flex flex-row items-center gap-2">
+                                <button (click)="applyFilters()" class="w-full text-black bg-gradient-to-r from-amber-500 to-amber-300 text-white py-2 rounded-lg font-medium hover:shadow-md transition-all">Apply</button>
+                                <button (click)="clearFilter()" class="w-full bg-gray-400  text-white py-2 rounded-lg font-medium hover:shadow-md transition-all">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 w-full sm:w-auto justify-end">
+                    <button (click)="exportData()" class="px-4 py-2 bg-white border-2 hover:border-amber-500 rounded-full hover:bg-gradient-to-r from-amber-300 to-amber-500 shadow-sm text-sm transition-all">📤 Export</button>
+                    <button (click)="openAddUserModal()" class="px-4 py-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-full shadow-md hover:shadow-lg text-sm font-medium transition-all">➕ Add User</button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="bg-white rounded-3xl shadow-lg p-4">
+                <div class="overflow-x-auto">
+                    <table class="w-full" id="userTable">
+                        <thead>
+                            <tr class="border-b-2 border-amber-200">
+                                <th class="p-4 text-left font-semibold text-gray-700">ID</th>
+                                <th class="p-4 text-left font-semibold text-gray-700">Name</th>
+                                <th class="p-4 text-left font-semibold text-gray-700">Email</th>
+                                <th class="p-4 text-left font-semibold text-gray-700">Role</th>
+                                <th class="p-4 text-left font-semibold text-gray-700">Status</th>
+                                <th class="p-4 text-center font-semibold text-gray-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let user of filteredUsers" class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                                <td class="p-4 text-gray-600">{{ user.id }}</td>
+                                <td class="p-4 font-medium text-gray-800">{{ user.name | titlecase }}</td>
+                                <td class="p-4 text-gray-600">{{ user.email }}</td>
+                                <td class="p-4">
+                                    <span [class]="getRoleClass(user.role)" class="px-3 py-1 rounded-full text-xs font-semibold">{{ user.role | uppercase }}</span>
+                                </td>
+                                <td class="p-4">
+                                    <span [class]="getStatusClass(user.status)" class="px-3 py-1 rounded-full text-xs font-semibold">{{ user.status | uppercase }}</span>
+                                </td>
+                                <td class="p-4">    
+                                    <div class="flex gap-2 justify-center">
+                                        <button (click)="openViewUserModal(user)" class="px-4 py-2 bg-blue-500 text-white rounded-lg text-xs hover:bg-blue-600 transition-colors">View</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr *ngIf="filteredUsers.length === 0">
+                                <td colspan="7" class="p-8 text-center text-gray-500">No users found matching your criteria</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <app-pagination [currentPage]="currentPage" [itemsPerPage]="itemsPerPage" [totalItems]="totalUsers" (pageChange)="getPage($event)" ></app-pagination>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View User Modal -->
+<div *ngIf="showViewModal" (appClickOutside)="showViewModal=false" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 animate-scale-in">
+        <h2 class="text-2xl font-bold mb-6">User Details</h2>
+        <div *ngIf="selectedUser" class="space-y-4">
+            <div class="flex items-center gap-4 pb-4 border-b border-gray-200">
+                <img *ngIf="selectedUser.image; else initialsAvatar" [src]="selectedUser.image" class="w-16 h-16 rounded-full object-cover shadow-2xl"/>
+                <ng-template #initialsAvatar>
+                    <div class="w-16 h-16 rounded-full bg-white bg-gradient-to-r from-amber-500 to-amber-300 shadow-2xl flex items-center justify-center text-2xl font-bold">{{ getInitials(selectedUser.name) }}</div>
+                </ng-template>
+                <div>
+                    <h3 class="font-bold text-xl text-amber-500">{{ selectedUser.name | titlecase }}</h3>
+                    <p class="text-sm text-gray-500">ID: {{ selectedUser.id }}</p>
+                </div>
+            </div>
+      
+            <div class="space-y-3">
+                <div class="flex justify-between py-2">
+                    <span class="font-semibold text-gray-600">Email:</span>
+                    <span class="text-gray-800">{{ selectedUser.email }}</span>
+                </div>
+                <div class="flex justify-between py-2">
+                    <span class="font-semibold text-gray-600">Mobile:</span>
+                    <span class="text-gray-800">{{ selectedUser.mobile_number }}</span>
+                </div>
+                <div class="flex justify-between py-2">
+                    <span class="font-semibold text-gray-600">Date of Birth:</span>
+                    <span class="text-gray-800">{{ selectedUser.date_of_birth }}</span>
+                </div>
+                <div class="flex justify-between py-2">
+                    <span class="font-semibold text-gray-600">Role:</span>
+                    <span [class]="getRoleClass(selectedUser.role)" class="px-3 py-1 rounded-full text-xs font-semibold">{{ selectedUser.role | uppercase }}</span>
+                </div>
+                <div class="flex justify-between py-2">
+                    <span class="font-semibold text-gray-600">Status:</span>
+                    <span [class]="getStatusClass(selectedUser.status)" class="px-3 py-1 rounded-full text-xs font-semibold">{{ selectedUser.status | uppercase }}</span>
+                </div>
+            </div>
+        </div>
+        <button (click)="closeViewModal()" class="mt-4 w-full bg-gradient-to-r from-amber-500 to-amber-300 text-white px-6 py-3 rounded-2xl font-semibold hover:shadow-lg transition-all">Close</button>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div *ngIf="showModal" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-8 animate-scale-in">
+        <h2 class="text-2xl font-bold mb-6 bg-gradient-to-r from-amber-500 to-amber-300 bg-clip-text text-transparent">Add User</h2>
+        <form [formGroup]="userForm" class="space-y-4">
+            <!-- Name -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Name</label>
+                <input type="text" formControlName="name" class="w-full border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-amber-500 px-4 py-2">
+                <div *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched" class="text-red-500 text-sm">Username is required</div>
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                <input type="email" formControlName="email" class="w-full border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-amber-500 px-4 py-2">
+                <div *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched" class="text-red-500 text-sm">Enter a valid email</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Mobile -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Mobile</label>
+                    <input type="text" formControlName="mobile_number" class="w-full border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-amber-500 px-4 py-2">
+                    <div *ngIf="(userForm.get('mobile_number')?.invalid || userForm.get('mobile_number')?.errors?.['pattern']) && userForm.get('mobile_number')?.touched" class="text-red-500 text-sm">Enter a valid 10-digit mobile number</div>
+                </div>
+                <!-- DOB -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">DOB</label>
+                    <input type="date" formControlName="date_of_birth" class="w-full border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-amber-500 px-4 py-2">
+                    <div *ngIf="userForm.get('date_of_birth')?.invalid && userForm.get('date_of_birth')?.touched" class="text-red-500 text-sm">DOB required</div>
+                    <div *ngIf="userForm.get('date_of_birth')?.errors?.['tooYoung']" class="text-red-500 text-sm">You must be at least 18 years old</div>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                <input type="password" formControlName="password" class="w-full border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-amber-500 px-4 py-2">
+                <div *ngIf="userForm.get('password')?.invalid && userForm.get('password')?.errors?.['weakPassword'] && userForm.get('password')?.touched" class="text-red-500 text-sm">Password must contain: 1 uppercase, 1 lowercase, 1 digit, 1 special character, minimum 6 characters</div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" (click)="closeModal()" class="px-6 py-2 rounded-2xl bg-gray-200 hover:bg-gray-300">Cancel</button>
+                <button type="button" (click)="onSubmit()" class="px-6 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-300 hover:bg-amber-600">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

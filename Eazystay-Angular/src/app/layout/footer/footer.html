@@ -1,0 +1,40 @@
+<!-- Footer -->
+<footer id="footer" class="w-full bg-gradient-to-r from-amber-300 to-amber-500 text-gray-900 mt-8 text-sm md:text-md lg:text-base">
+    <div class="mx-auto px-2 sm:px-6 py-6 grid grid-cols-2 gap-4 sm:gap-8 justify-between">
+        <div>
+            <h2 class="text-2xl font-bold mb-4">{{title}}</h2>
+            <p class="text-sm mb-4">Your trusted partner for hassle-free bookings and comfortable stays. Explore top facilities and discover what's near you.</p>
+            <div class="flex gap-4 text-lg">
+                <a href="https://www.facebook.com" class="hover:text-blue-700"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.instagram.com" class="hover:text-pink-600"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.whatsapp.com" class="hover:text-green-600"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="mailto:eazystay@gmail.com" class="hover:text-red-600"><i class="fa fa-envelope"></i></a>
+            </div>
+        </div>
+        <div class="flex flex-row gap-2 sm:gap-16 justify-end sm:mr-16">
+            <!-- Quick Links -->
+            <div>
+                <h3 class="text-md lg:text-lg font-semibold mb-2">Quick Links</h3>
+                <ul class="space-y-2 text-xs lg:text-sm">
+                    <li><a href="#about" class="hover:underline">About Us</a></li>
+                    <li><a href="#facilities" class="hover:underline">Facilities</a></li>
+                    <li><a href="#whatnearus" class="hover:underline">What's Near Us</a></li>
+                    <li><a href="#contact" class="hover:underline">Contact Us</a></li>
+                </ul>
+            </div>
+            <!-- Support -->
+            <div>
+                <h3 class="text-md lg:text-lg font-semibold mb-2">Support</h3>
+                <ul class="space-y-2 text-xs lg:text-sm">
+                    <li><span (click)="openTerms()" class="cursor-pointer hover:underline">Terms & Conditions</span></li>
+                    <li><span (click)="openCancellationPolicy()" class="cursor-pointer hover:underline">Cancellation Policy</span></li>
+                    <li><a href="#faq" class="hover:underline">FAQs</a></li>
+                    <li><a href="#support" class="hover:underline">Help & Support</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="border-t border-amber-400 mt-2 py-4 px-6 flex flex-col sm:flex-row justify-center items-center text-sm">
+        <div>&copy; 2025 {{title}} | All Rights Reserved</div>
+    </div>
+</footer>

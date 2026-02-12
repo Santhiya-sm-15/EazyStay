@@ -1,0 +1,88 @@
+.carousel-container {
+  position: relative;
+  width: 90%;
+  overflow: hidden;
+}
+
+.slider {
+  display: flex;
+  transition: transform 0.7s ease-in-out;
+  width: 200%; /* two cards in view */
+}
+
+.slide {
+  width: 50%; /* show 2 cards */
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: rgba(255, 166, 0, 0.25) 0px 4px 12px;
+  border: 2px solid #f8cc60;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-circle {
+  background: #ffb300;
+  color: #fff;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.stars i {
+  color: #f6b100;
+  margin-right: 3px;
+}
+
+.verified {
+  margin-top: 15px;
+  color: #ecb400;
+  font-weight: 600;
+}
+
+.nav-buttons button {
+  background: #f6b100;
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 50%;
+  cursor: pointer;
+  margin: 0 10px;
+}
+
+.nav-buttons {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.dots {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.dots span {
+  height: 10px;
+  width: 10px;
+  margin: 4px;
+  background-color: #ffd773;
+  border-radius: 50%;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.dots .active {
+  background-color: #f6b100;
+}
